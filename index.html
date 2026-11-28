@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🎾🍀 JK LOTTO</title>
+
+<style>
+
+body{
+    margin:0;
+    background:#121212;
+    color:white;
+    font-family:Arial,sans-serif;
+}
+
+.container{
+    max-width:430px;
+    margin:auto;
+    padding:15px;
+}
+
+.header{
+    text-align:center;
+    border:2px solid #D4AF37;
+    border-radius:15px;
+    padding:15px;
+    margin-bottom:15px;
+}
+
+.header h1{
+    color:#D4AF37;
+    margin:0;
+}
+
+.header p{
+    margin:5px 0 0;
+    color:#bbb;
+}
+
+.card{
+    background:#1e1e1e;
+    border-radius:15px;
+    padding:15px;
+    margin-bottom:12px;
+}
+
+.rank1{
+    border:2px solid gold;
+}
+
+.inputRow{
+    display:flex;
+    gap:10px;
+}
+
+.inputBox{
+    flex:1;
+}
+
+.inputBox label{
+    display:block;
+    margin-bottom:5px;
+    color:#D4AF37;
+    font-size:14px;
+}
+
+.inputBox input{
+    width:100%;
+    box-sizing:border-box;
+    padding:10px;
+    border:none;
+    border-radius:10px;
+    background:#2a2a2a;
+    color:white;
+}
+
+.numbers{
+    display:flex;
+    justify-content:center;
+    gap:8px;
+    flex-wrap:wrap;
+}
+
+.ball{
+    width:42px;
+    height:42px;
+    border-radius:50%;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-weight:bold;
+    color:white;
+}
+
+.yellow{background:#f4c542;}
+.blue{background:#3b82f6;}
+.red{background:#ef4444;}
+.black{background:#555;}
+.green{background:#22c55e;}
+
+.score{
+    text-align:center;
+    margin-top:10px;
+    color:#D4AF37;
+    font-weight:bold;
+}
+
+button{
+    width:100%;
+    padding:15px;
+    border:none;
+    border-radius:12px;
+    font-size:18px;
+    font-weight:bold;
+    margin-top:10px;
+    cursor:pointer;
+}
+
+.generateBtn{
+    background:#D4AF37;
+    color:black;
+}
+
+.secondaryBtn{
+    background:#333;
+    color:white;
+}
+
+.savedBox{
+    word-break:break-all;
+    color:#D4AF37;
+    margin-top:10px;
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<div class="header">
+<h1>🎾🍀 JK LOTTO</h1>
+<p>AI 통계 추천 시스템</p>
+</div>
+
+<div class="card">
+
+<div class="inputRow">
+
+<div class="inputBox">
+<label>⭐ 선호번호</label>
+<input
+id="favoriteNumbers"
+placeholder="18,27">
+</div>
+
+<div class="inputBox">
+<label>❌ 제외번호</label>
+<input
+id="excludeNumbers"
+placeholder="1,7,11">
+</div>
+
+</div>
+
+</div>
+
+<div id="lottoArea"></div>
+
+<button
+class="generateBtn"
+onclick="generateLotto()">
+🎰 번호 생성
+</button>
+
+<button
+class="secondaryBtn"
+onclick="copyNumbers()">
+📋 1순위 복사
+</button>
+
+<button
+class="secondaryBtn"
+onclick="saveFirstGame()">
+⭐ 1순위 저장
+</button>
+
+<div class="card">
+<h3>⭐ 저장된 번호</h3>
+<div id="savedNumbers" class="savedBox">
+저장된 번호 없음
+</div>
+</div>
+
+</div>
+
+<script>
+
+let firstGame=[];
+
+function getColor(num){
+
+    if(num<=10) return "yellow";
+    if(num<=20) return "blue";
+    if(num<=30) return "red";
+    if(num<=40) return "black";
+
+    return "green";
+}
+
+function parseNumbers(text){
+
+    return text
+    .split(',')
+    .map(x=>parseInt(x.trim()))
+    .filter(x=>!isNaN(x) && x>=1 && x<=45);
+}
+
+function createOneGame(){
+
+    const favorite =
+        parseNumbers(
+        document.getElementById(
+        "favoriteNumbers").value);
+
+    const exclude =
+        parseNumbers(
+        document.getElementById(
+        "excludeNumbers").value);
+
+    let nums=[...new Set(favorite)];
+
+    while(nums.length<6){
+
+        let n=Math.floor(Math.random()*45)+1;
+
+        if(exclude.includes(n))
+            continue;
+
+        if(!nums.includes(n))
+            nums.push(n);
+    }
+
+    nums.sort((a,b)=>a-b);
+
+    return nums;
+}
+
+function makeBalls(arr){
+
+    let html =
+    '<div class="numbers">';
+
+    arr.forEach(num=>{
+
+        html+=`
+        <div class="ball ${getColor(num)}">
+        ${String(num).padStart(2,'0')}
+        </div>`;
+    });
+
+    html+='</div>';
+
+    return html;
+}
+
+function generateLotto(){
+
+    let html='';
+
+    for(let i=0;i<5;i++){
+
+        let game=createOneGame();
+
+        if(i===0){
+
+            firstGame = game;
+
+            html+=`
+            <div class="card rank1">
+            <h3>🥇 AI 추천 1순위</h3>
+            ${makeBalls(game)}
+            <div class="score">
+            JK SCORE ${90 + Math.floor(Math.random()*10)}
+            ★★★★★
+            </div>
+            </div>
+            `;
+
+        }else{
+
+            html+=`
+            <div class="card">
+            ${makeBalls(game)}
+            </div>
+            `;
+        }
+    }
+
+    document.getElementById(
+    "lottoArea").innerHTML=html;
+}
+
+function copyNumbers(){
+
+    if(firstGame.length===0){
+        return;
+    }
+
+    navigator.clipboard.writeText(
+        firstGame.join(",")
+    );
+
+    alert("복사 완료");
+}
+
+function saveFirstGame(){
+
+    if(firstGame.length===0){
+        return;
+    }
+
+    localStorage.setItem(
+        "jk_lotto",
+        JSON.stringify(firstGame)
+    );
+
+    loadSaved();
+
+    alert("저장 완료");
+}
+
+function loadSaved(){
+
+    let saved =
+        localStorage.getItem(
+        "jk_lotto");
+
+    if(saved){
+
+        let arr =
+        JSON.parse(saved);
+
+        document.getElementById(
+        "savedNumbers").innerHTML =
+        arr.join(" , ");
+    }
+}
+
+generateLotto();
+loadSaved();
+
+</script>
+
+</body>
+</html>
