@@ -1,0 +1,21 @@
+{
+  "name": "JK로또",
+  "short_name": "JK로또",
+  "description": "과거 당첨번호 통계로 추천·분석하는 개인용 로또 번호 앱",
+  "lang": "ko",
+  "start_url": "./#rec",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#1f3cff",
+  "theme_color": "#1f3cff",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "QR 당첨 확인", "url": "./#check" },
+    { "name": "나의번호", "url": "./#mine" }
+  ]
+}

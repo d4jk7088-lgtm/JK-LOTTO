@@ -1,358 +1,286 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>🎾🍀 JK LOTTO</title>
-
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>JK로또</title>
+<meta name="description" content="과거 당첨번호 통계로 추천·분석하는 개인용 로또 번호 앱">
+<meta name="theme-color" content="#1f3cff">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="JK로또">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <style>
-
-body{
-    margin:0;
-    background:#121212;
-    color:white;
-    font-family:Arial,sans-serif;
-}
-
-.container{
-    max-width:430px;
-    margin:auto;
-    padding:15px;
-}
-
-.header{
-    text-align:center;
-    border:2px solid #D4AF37;
-    border-radius:15px;
-    padding:15px;
-    margin-bottom:15px;
-}
-
-.header h1{
-    color:#D4AF37;
-    margin:0;
-}
-
-.header p{
-    margin:5px 0 0;
-    color:#bbb;
-}
-
-.card{
-    background:#1e1e1e;
-    border-radius:15px;
-    padding:15px;
-    margin-bottom:12px;
-}
-
-.rank1{
-    border:2px solid gold;
-}
-
-.inputRow{
-    display:flex;
-    gap:10px;
-}
-
-.inputBox{
-    flex:1;
-}
-
-.inputBox label{
-    display:block;
-    margin-bottom:5px;
-    color:#D4AF37;
-    font-size:14px;
-}
-
-.inputBox input{
-    width:100%;
-    box-sizing:border-box;
-    padding:10px;
-    border:none;
-    border-radius:10px;
-    background:#2a2a2a;
-    color:white;
-}
-
-.numbers{
-    display:flex;
-    justify-content:center;
-    gap:8px;
-    flex-wrap:wrap;
-}
-
-.ball{
-    width:42px;
-    height:42px;
-    border-radius:50%;
-    display:flex;
-    align-items:center;
-    justify-content:center;
-    font-weight:bold;
-    color:white;
-}
-
-.yellow{background:#f4c542;}
-.blue{background:#3b82f6;}
-.red{background:#ef4444;}
-.black{background:#555;}
-.green{background:#22c55e;}
-
-.score{
-    text-align:center;
-    margin-top:10px;
-    color:#D4AF37;
-    font-weight:bold;
-}
-
-button{
-    width:100%;
-    padding:15px;
-    border:none;
-    border-radius:12px;
-    font-size:18px;
-    font-weight:bold;
-    margin-top:10px;
-    cursor:pointer;
-}
-
-.generateBtn{
-    background:#D4AF37;
-    color:black;
-}
-
-.secondaryBtn{
-    background:#333;
-    color:white;
-}
-
-.savedBox{
-    word-break:break-all;
-    color:#D4AF37;
-    margin-top:10px;
-}
-
+/* VOICE: 개인용 앱, 경쾌하지만 군더더기 없이 — 숫자가 주인공
+   IDEA: 추첨기 속 컬러 공과 로또 용지 한 장
+   PICTURE: 각 화면의 주인공은 공(볼) 줄 — 추천 5줄, 당첨번호, 분석 점수
+   COLOUR and TYPE: 코발트 블루 바탕 띠 + 동행복권 공 색 5가지, Pretendard 굵기 대비
+   LAYOUT: 모바일 한 열, 상단 브랜드 띠, 하단 4탭 고정, 카드 리스트 */
+:root{color-scheme:light dark;
+  --bg:light-dark(#ffffff,#0d0e12);--sf:light-dark(#f4f4f1,#17191f);--sf2:light-dark(#eaeae5,#21242c);
+  --ink:light-dark(#111318,#f2f3f5);--mut:light-dark(#5d6270,#9aa0ad);--line:light-dark(#e2e2dc,#2a2d36);
+  --br:#1f3cff;--br2:light-dark(#1730d6,#13248f);--brink:#ffffff;--acc:#ffc21a;--ok:#14a05a;--bad:#e5484d;
+  --y:#fbc400;--b:#69c8f2;--r:#ff7272;--g:#aaaaaa;--gr:#b0d840;
+  --sh:0 1px 2px rgba(0,0,0,.06),0 6px 20px rgba(0,0,0,.06);
+  --safeb:env(safe-area-inset-bottom,0px);--safet:env(safe-area-inset-top,0px)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Pretendard Variable",Pretendard,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;overflow-x:clip;word-break:keep-all}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.app{max-width:560px;margin:0 auto;min-height:100%;padding-bottom:calc(84px + var(--safeb))}
+header.top{background:var(--br);color:var(--brink);padding:calc(14px + var(--safet)) 18px 18px}
+.toprow{display:flex;align-items:center;gap:10px}
+.logo{font-weight:900;font-size:22px;letter-spacing:-.02em;display:flex;align-items:center;gap:8px}
+.logo i{width:22px;height:22px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff6 0 18%,transparent 40%),var(--acc);display:inline-block;box-shadow:inset -3px -3px 0 #0002}
+.nextdraw{margin-left:auto;text-align:right;font-size:13px;line-height:1.3;opacity:.92}
+.nextdraw b{display:block;font-size:15px}
+main{padding:0 16px}
+section.view{display:none;padding-top:16px}section.view.on{display:block}
+#v-rec{padding-top:0}
+h1{font-size:28px;line-height:1.1;margin:4px 0 4px;letter-spacing:-.02em;text-wrap:balance}
+h2{font-size:18px;margin:26px 0 10px;letter-spacing:-.01em}
+.sub{color:var(--mut);font-size:14px;margin:0 0 14px}
+.hero{background:var(--br);color:var(--brink);margin:0 -16px;padding:0 16px 14px;border-radius:0 0 22px 22px}
+.hero h1{font-size:24px;margin:0 0 2px}
+.hero .sub{color:#ffffffc8;font-size:13px;margin:0 0 10px}
+.hero-actions{display:grid;grid-template-columns:1.2fr 1fr 1fr;gap:6px}
+.hero-actions .btn{padding:0 8px;font-size:14px;min-height:44px;white-space:nowrap}
+.reclist{background:var(--sf);border-radius:18px;padding:2px 6px 2px 10px;margin-top:12px}
+.rl{display:grid;grid-template-columns:28px minmax(0,1fr) 30px;gap:8px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line);cursor:pointer;border-radius:10px}
+.rl:last-child{border-bottom:0}
+.rl:active{background:var(--sf2)}
+.rl .tag{width:28px;height:28px;font-size:14px;border-radius:8px}
+.rl .balls{gap:4px;flex-wrap:nowrap}
+.rl .ball{width:clamp(30px,9vw,40px);height:clamp(30px,9vw,40px)}
+.rs{font-size:12.5px;color:var(--mut);margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rl .more{display:grid;place-items:center;height:44px;color:var(--mut)}
+.rl .more svg{width:18px;height:18px}
+.btn{min-height:46px;padding:0 16px;border-radius:14px;border:1px solid var(--line);background:var(--sf);font-weight:700;display:inline-flex;align-items:center;justify-content:center;gap:6px;font-size:15px}
+a.btn{text-decoration:none;color:inherit;text-align:center;line-height:1.2}
+a.btn.dark{color:var(--bg)}
+.btn.pri{background:var(--acc);color:#1b1500;border-color:transparent}
+.btn.dark{background:var(--ink);color:var(--bg);border-color:transparent}
+.btn.ghost{background:transparent}
+.btn.onbr{background:#ffffff1f;color:#fff;border-color:#ffffff40}
+.btn.sm{min-height:40px;padding:0 12px;font-size:14px;border-radius:12px}
+.btn.wide{width:100%}
+.btn:disabled{opacity:.45;cursor:default}
+.btn svg{width:18px;height:18px}
+.card{background:var(--sf);border-radius:18px;padding:14px;margin-bottom:10px}
+.line{display:grid;grid-template-columns:34px minmax(0,1fr);gap:10px;align-items:center}
+.tag{width:34px;height:34px;border-radius:10px;background:var(--ink);color:var(--bg);display:grid;place-items:center;font-weight:900}
+.balls{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.ball{--c:var(--g);width:clamp(30px,9.6vw,40px);height:clamp(30px,9.6vw,40px);border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:clamp(13px,4vw,16px);color:#fff;
+  background:radial-gradient(circle at 34% 28%,#ffffff8c 0 9%,transparent 34%),radial-gradient(circle at 60% 70%,#0000 55%,#0000002a),var(--c);
+  text-shadow:0 1px 1px #0005;flex:none;font-variant-numeric:tabular-nums}
+.ball.y{--c:var(--y)}.ball.b{--c:var(--b)}.ball.r{--c:var(--r)}.ball.g{--c:var(--g)}.ball.gr{--c:var(--gr)}
+.ball.s{width:clamp(28px,8.4vw,32px);height:clamp(28px,8.4vw,32px);font-size:13px}
+.ball.off{filter:grayscale(1) opacity(.35)}
+.ball.hit{box-shadow:0 0 0 3px var(--bg),0 0 0 5px var(--ink)}
+.ball.empty{background:transparent;border:2px dashed var(--line);color:var(--mut);text-shadow:none}
+.plus{color:var(--mut);font-weight:700;padding:0 2px}
+.reason{font-size:13.5px;color:var(--mut);margin:8px 0 0 44px;line-height:1.45}
+.reason b{color:var(--ink);font-weight:700}
+.acts{display:flex;gap:6px;margin:10px 0 0 44px;flex-wrap:wrap}
+.strat{font-size:12.5px;font-weight:700;color:var(--mut);margin:0 0 6px 44px}
+.pop .ball{animation:pop .42s cubic-bezier(.2,1.4,.4,1) both}
+@keyframes pop{from{transform:scale(.2) rotate(-90deg);opacity:0}to{transform:none;opacity:1}}
+@media (prefers-reduced-motion:reduce){.pop .ball{animation:none}}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{font-size:13px;padding:6px 10px;border-radius:999px;background:var(--sf2);font-weight:600}
+.minis{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.minis .card{margin:0}
+.minis h3{font-size:14px;margin:0 0 8px}
+.note{font-size:12.5px;color:var(--mut);text-align:center;margin:22px 0 8px;line-height:1.5}
+.empty-st{text-align:center;padding:28px 12px;color:var(--mut)}
+.empty-st b{display:block;color:var(--ink);font-size:17px;margin-bottom:4px}
+.rowhead{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.rowhead .nm{font-weight:800;font-size:15px}
+.rowhead .meta{color:var(--mut);font-size:12.5px}
+.rowhead .sp{margin-left:auto}
+.iconbtn{width:44px;height:44px;border-radius:12px;border:0;background:transparent;display:grid;place-items:center;color:var(--mut)}
+.iconbtn svg{width:20px;height:20px}
+.rank{font-size:13px;font-weight:800;padding:4px 10px;border-radius:999px;background:var(--sf2);white-space:nowrap}
+.rank.win{background:var(--acc);color:#1b1500}
+.rank.w1{background:var(--bad);color:#fff}
+/* 당첨번호 카드 */
+.draw{background:var(--ink);color:var(--bg);border-radius:20px;padding:16px}
+.draw .dh{display:flex;align-items:center;gap:6px}
+.draw .dh b{font-size:20px}
+.draw .dh span{opacity:.7;font-size:13px}
+.draw .balls{margin:12px 0 10px}
+.draw .ball{width:clamp(30px,9.2vw,42px);height:clamp(30px,9.2vw,42px)}
+.draw .balls{flex-wrap:nowrap;gap:5px}
+.draw .prize{font-size:13.5px;opacity:.8}
+.draw .navb{width:44px;height:44px;border-radius:12px;border:0;background:#8882;color:inherit;display:grid;place-items:center}
+.draw .navb:disabled{opacity:.3}
+.banner{border:2px dashed var(--acc);border-radius:16px;padding:12px 14px;margin:10px 0;font-size:14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.banner p{margin:0;flex:1 1 200px}
+.scanbox{position:relative;border-radius:18px;overflow:hidden;background:#000;aspect-ratio:1/1;max-height:62vh;margin-bottom:10px;display:none}
+.scanbox.on{display:block}
+.scanbox video{width:100%;height:100%;object-fit:cover;display:block}
+.scanbox .frame{position:absolute;inset:18%;border:3px solid #fff;border-radius:18px;box-shadow:0 0 0 999px #0007}
+.scanbox .hint{position:absolute;left:0;right:0;bottom:12px;text-align:center;color:#fff;font-size:14px;font-weight:600}
+.scanbtns{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+.field{display:flex;gap:8px;margin-top:8px}
+.field input{flex:1;min-height:46px;border-radius:12px;border:1px solid var(--line);background:var(--bg);padding:0 12px;font-size:16px}
+.okmark{display:inline-flex;align-items:center;gap:4px;font-size:12.5px;font-weight:700;color:var(--ok)}
+.warn{color:var(--bad);font-weight:700;font-size:13px}
+/* 분석 */
+.slots{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 10px}
+.slots .ball{width:clamp(40px,12vw,48px);height:clamp(40px,12vw,48px);border:0;cursor:pointer;font-size:17px}
+.score{display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px;align-items:center;background:var(--br);color:#fff;border-radius:20px;padding:18px}
+.gauge{width:118px;height:118px;position:relative}
+.gauge svg{width:100%;height:100%;transform:rotate(-90deg)}
+.gauge .n{position:absolute;inset:0;display:grid;place-items:center;text-align:center;line-height:1}
+.gauge .n b{font-size:38px;font-weight:900;display:block}
+.gauge .n small{font-size:12px;opacity:.8}
+.score .one{font-size:17px;font-weight:700;line-height:1.4;text-wrap:pretty}
+.score .one small{display:block;font-weight:500;font-size:13px;opacity:.82;margin-top:6px}
+.bars .br{display:grid;grid-template-columns:7.6em minmax(0,1fr) 3.4em;gap:8px;align-items:center;font-size:14px;padding:5px 0}
+.bars .tr{height:10px;border-radius:99px;background:var(--sf2);overflow:hidden}
+.bars .tr i{display:block;height:100%;border-radius:99px;background:var(--br)}
+.bars .v{text-align:right;font-variant-numeric:tabular-nums;font-weight:700;white-space:nowrap}
+.bars .d{grid-column:1/-1;font-size:12.5px;color:var(--mut);margin-top:-2px}
+.nf{display:grid;grid-template-columns:36px minmax(0,1fr) 4.2em;gap:10px;align-items:center;padding:4px 0;font-size:13.5px}
+.nf .tr{height:12px;border-radius:99px;background:var(--sf2);position:relative;overflow:hidden}
+.nf .tr i{position:absolute;left:0;top:0;bottom:0;border-radius:99px}
+.nf .tr em{position:absolute;top:-2px;bottom:-2px;width:2px;background:var(--ink);opacity:.5}
+.nf .v{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.nf small{grid-column:2/-1;color:var(--mut);margin-top:-4px;font-size:12px}
+.fig{position:relative;height:170px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.dec{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;align-items:end;height:130px;margin-top:6px}
+.dec .col{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:4px;font-size:12px;color:var(--mut)}
+.dec .plot{position:relative;flex:1;width:100%;margin-top:20px}
+.dec .bar{position:absolute;bottom:0;left:15%;width:70%;border-radius:8px 8px 4px 4px;min-height:4px}
+.dec .bar b{position:absolute;top:-20px;left:0;right:0;text-align:center;color:var(--ink);font-size:13px}
+.dec .avg{position:absolute;left:4%;right:4%;border-top:2px dashed var(--ink);opacity:.55}
+.legend{font-size:12px;color:var(--mut);margin-top:8px}
+/* 탭바 */
+nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:20;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-top:1px solid var(--line);padding-bottom:var(--safeb)}
+nav.tabs .in{max-width:560px;margin:0 auto;display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+nav.tabs a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;height:66px;color:var(--mut);text-decoration:none;font-size:12.5px;font-weight:700}
+nav.tabs a svg{width:24px;height:24px}
+nav.tabs a.on{color:var(--br)}
+:root:not([data-theme=light]) nav.tabs a.on{color:light-dark(var(--br),#8ea0ff)}
+/* 시트 */
+.back{position:fixed;inset:0;background:#0008;z-index:40;display:none}
+.back.on{display:block}
+.sheet{position:fixed;left:0;right:0;bottom:0;z-index:41;background:var(--bg);border-radius:22px 22px 0 0;max-width:560px;margin:0 auto;padding:10px 16px calc(16px + var(--safeb));transform:translateY(105%);transition:transform .25s ease;max-height:92vh;overflow:auto}
+.sheet.on{transform:none}
+@media (prefers-reduced-motion:reduce){.sheet{transition:none}}
+.grab{width:42px;height:5px;border-radius:9px;background:var(--line);margin:0 auto 10px}
+.sheet h3{margin:0 0 4px;font-size:19px}
+.grid45{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:5px;margin:12px 0}
+.grid45 button{aspect-ratio:1/1;border-radius:50%;border:2px solid var(--line);background:var(--bg);font-weight:800;font-size:15px;padding:0;font-variant-numeric:tabular-nums}
+.grid45 button.sel{border-color:transparent;color:#fff;text-shadow:0 1px 1px #0005}
+.sheetrow{display:flex;gap:8px;flex-wrap:wrap}
+.sheetrow .btn{flex:1}
+.lbl{font-size:13px;font-weight:700;color:var(--mut);display:block;margin:10px 0 4px}
+.txt{width:100%;min-height:46px;border-radius:12px;border:1px solid var(--line);background:var(--sf);padding:0 12px;font-size:16px}
+.toast{position:fixed;left:50%;bottom:calc(84px + var(--safeb));transform:translateX(-50%) translateY(20px);opacity:0;pointer-events:none;background:var(--ink);color:var(--bg);padding:10px 14px;border-radius:14px;font-size:14px;font-weight:600;z-index:60;transition:.2s;display:flex;gap:12px;align-items:center;max-width:92vw}
+.toast.on{opacity:1;transform:translateX(-50%);pointer-events:auto}
+.toast button{background:none;border:0;color:var(--acc);font-weight:800;min-height:32px}
+.seg{display:flex;background:var(--sf2);border-radius:12px;padding:3px;gap:3px;margin-bottom:10px}
+.seg button{flex:1;min-height:40px;border:0;border-radius:10px;background:transparent;font-weight:700;font-size:14px;color:var(--mut)}
+.seg button.on{background:var(--bg);color:var(--ink);box-shadow:var(--sh)}
+.pickrow{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;margin-bottom:4px}
+.pickrow .chip{flex:none;border:0;min-height:38px;padding:0 12px}
 </style>
 </head>
-
 <body>
+<div class="app">
+  <header class="top">
+    <div class="toprow">
+      <div class="logo"><i></i>JK로또</div>
+      <div class="nextdraw" id="nextdraw"></div>
+    </div>
+  </header>
+  <main>
+    <section class="view" id="v-rec">
+      <div class="hero">
+        <h1 id="recTitle">AI 추천 번호</h1>
+        <p class="sub" id="recSub">과거 당첨번호 통계로 고른 5줄</p>
+        <div class="hero-actions">
+          <button class="btn pri" id="btnRoll"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M20 12a8 8 0 1 1-2.3-5.7M20 4v5h-5"/></svg>다시 뽑기</button>
+          <button class="btn onbr" id="btnCopyAll">5줄 복사</button>
+          <button class="btn onbr" id="btnSaveSet">기록 저장</button>
+        </div>
+      </div>
+      <div id="recList"></div>
+      <h2>요즘 번호 흐름</h2>
+      <div class="minis">
+        <div class="card"><h3>최근 20회 많이 나온</h3><div class="balls" id="hotBalls"></div></div>
+        <div class="card"><h3>오래 안 나온</h3><div class="balls" id="coldBalls"></div></div>
+      </div>
+      <p class="note">로또는 무작위 추첨이며 추천·분석은 당첨을 보장하지 않습니다.</p>
+    </section>
 
-<div class="container">
+    <section class="view" id="v-mine">
+      <div class="rowhead" style="margin-top:4px"><h1 style="margin:0">나의번호</h1><button class="btn dark sm sp" id="btnAddMine">+ 번호 추가</button></div>
+      <p class="sub">고정으로 사는 번호를 저장해 두면 매주 자동으로 맞춰 봐요. 이 기기에만 저장됩니다.</p>
+      <div id="mineList"></div>
+      <h2>추천 기록</h2>
+      <div id="histList"></div>
+      <div class="card" style="margin-top:16px">
+        <div class="rowhead"><span class="nm">백업</span><span class="meta">기기를 바꿀 때 사용</span></div>
+        <div class="sheetrow"><button class="btn sm" id="btnExport">백업 코드 복사</button><button class="btn sm" id="btnImport">백업 코드 붙여넣기</button></div>
+      </div>
+      <p class="note">로또는 무작위 추첨이며 추천·분석은 당첨을 보장하지 않습니다.</p>
+    </section>
 
-<div class="header">
-<h1>🎾🍀 JK LOTTO</h1>
-<p>AI 통계 추천 시스템</p>
+    <section class="view" id="v-check">
+      <h1 style="margin-top:4px">당첨 확인</h1>
+      <p class="sub">용지의 QR을 찍거나, 저장한 번호를 최신 회차와 맞춰 봐요.</p>
+      <div class="draw" id="drawCard"></div>
+      <div id="staleBox"></div>
+      <h2>QR 스캔</h2>
+      <div class="scanbox" id="scanBox"><video id="scanVideo" playsinline muted></video><div class="frame"></div><div class="hint">QR을 네모 안에 맞춰 주세요</div></div>
+      <div class="scanbtns">
+        <button class="btn dark" id="btnCam"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 8V5h3M20 8V5h-3M4 16v3h3M20 16v3h-3M8 12h8"/></svg><span>카메라로 스캔</span></button>
+        <label class="btn" for="qrFile" style="cursor:pointer">사진으로 스캔</label>
+      </div>
+      <input type="file" id="qrFile" accept="image/*" capture="environment" hidden>
+      <div class="field"><input id="qrText" placeholder="또는 QR 링크 붙여넣기" inputmode="url" autocomplete="off"><button class="btn sm" id="btnQrText">확인</button></div>
+      <p class="sub" style="margin-top:8px;font-size:13px">휴대폰 기본 카메라로 용지 QR을 비춰도 동행복권 확인 페이지가 바로 열려요.</p>
+      <div id="qrResult"></div>
+      <h2 id="mineCheckTitle">나의번호 맞춰보기</h2>
+      <div id="mineCheck"></div>
+      <h2>추천 기록 맞춰보기</h2>
+      <div id="histCheck"></div>
+      <p class="note">당첨 여부의 최종 확인은 동행복권 공식 결과를 기준으로 하세요.<br>로또는 무작위 추첨이며 추천·분석은 당첨을 보장하지 않습니다.</p>
+    </section>
+
+    <section class="view" id="v-ana">
+      <h1 style="margin-top:4px">번호 분석</h1>
+      <p class="sub">6개 번호를 넣으면 과거 당첨번호와 비교해 패턴을 알려 드려요.</p>
+      <div class="pickrow" id="anaPicks"></div>
+      <div class="slots" id="anaSlots"></div>
+      <div class="sheetrow"><button class="btn dark" id="btnAnaPick">번호 고르기</button><button class="btn" id="btnAnaRand">아무거나 6개</button></div>
+      <div id="anaOut"></div>
+      <p class="note">점수는 '과거 당첨번호와 얼마나 비슷한 모양인가'를 나타낼 뿐, 당첨 확률과는 관계가 없어요. 모든 조합의 1등 확률은 똑같이 8,145,060분의 1입니다.<br>로또는 무작위 추첨이며 추천·분석은 당첨을 보장하지 않습니다.</p>
+    </section>
+  </main>
 </div>
 
-<div class="card">
+<nav class="tabs" aria-label="메뉴"><div class="in">
+  <a href="#rec" data-v="rec"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 4.6L19 9l-4 3.3L16.2 18 12 15.3 7.8 18 9 12.3 5 9l5.1-1.4z"/></svg>추천</a>
+  <a href="#mine" data-v="mine"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12v18l-6-4-6 4z"/></svg>나의번호</a>
+  <a href="#check" data-v="check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><path d="M14 14h3v3h-3zM20 14v.01M14 20h.01M17 20h4v-3"/></svg>QR확인</a>
+  <a href="#ana" data-v="ana"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>분석</a>
+</div></nav>
 
-<div class="inputRow">
+<div class="back" id="back"></div>
+<div class="sheet" id="sheet" role="dialog" aria-modal="true"></div>
+<div class="toast" id="toast"></div>
 
-<div class="inputBox">
-<label>⭐ 선호번호</label>
-<input
-id="favoriteNumbers"
-placeholder="18,27">
-</div>
-
-<div class="inputBox">
-<label>❌ 제외번호</label>
-<input
-id="excludeNumbers"
-placeholder="1,7,11">
-</div>
-
-</div>
-
-</div>
-
-<div id="lottoArea"></div>
-
-<button
-class="generateBtn"
-onclick="generateLotto()">
-🎰 번호 생성
-</button>
-
-<button
-class="secondaryBtn"
-onclick="copyNumbers()">
-📋 1순위 복사
-</button>
-
-<button
-class="secondaryBtn"
-onclick="saveFirstGame()">
-⭐ 1순위 저장
-</button>
-
-<div class="card">
-<h3>⭐ 저장된 번호</h3>
-<div id="savedNumbers" class="savedBox">
-저장된 번호 없음
-</div>
-</div>
-
-</div>
-
-<script>
-
-let firstGame=[];
-
-function getColor(num){
-
-    if(num<=10) return "yellow";
-    if(num<=20) return "blue";
-    if(num<=30) return "red";
-    if(num<=40) return "black";
-
-    return "green";
-}
-
-function parseNumbers(text){
-
-    return text
-    .split(',')
-    .map(x=>parseInt(x.trim()))
-    .filter(x=>!isNaN(x) && x>=1 && x<=45);
-}
-
-function createOneGame(){
-
-    const favorite =
-        parseNumbers(
-        document.getElementById(
-        "favoriteNumbers").value);
-
-    const exclude =
-        parseNumbers(
-        document.getElementById(
-        "excludeNumbers").value);
-
-    let nums=[...new Set(favorite)];
-
-    while(nums.length<6){
-
-        let n=Math.floor(Math.random()*45)+1;
-
-        if(exclude.includes(n))
-            continue;
-
-        if(!nums.includes(n))
-            nums.push(n);
-    }
-
-    nums.sort((a,b)=>a-b);
-
-    return nums;
-}
-
-function makeBalls(arr){
-
-    let html =
-    '<div class="numbers">';
-
-    arr.forEach(num=>{
-
-        html+=`
-        <div class="ball ${getColor(num)}">
-        ${String(num).padStart(2,'0')}
-        </div>`;
-    });
-
-    html+='</div>';
-
-    return html;
-}
-
-function generateLotto(){
-
-    let html='';
-
-    for(let i=0;i<5;i++){
-
-        let game=createOneGame();
-
-        if(i===0){
-
-            firstGame = game;
-
-            html+=`
-            <div class="card rank1">
-            <h3>🥇 AI 추천 1순위</h3>
-            ${makeBalls(game)}
-            <div class="score">
-            JK SCORE ${90 + Math.floor(Math.random()*10)}
-            ★★★★★
-            </div>
-            </div>
-            `;
-
-        }else{
-
-            html+=`
-            <div class="card">
-            ${makeBalls(game)}
-            </div>
-            `;
-        }
-    }
-
-    document.getElementById(
-    "lottoArea").innerHTML=html;
-}
-
-function copyNumbers(){
-
-    if(firstGame.length===0){
-        return;
-    }
-
-    navigator.clipboard.writeText(
-        firstGame.join(",")
-    );
-
-    alert("복사 완료");
-}
-
-function saveFirstGame(){
-
-    if(firstGame.length===0){
-        return;
-    }
-
-    localStorage.setItem(
-        "jk_lotto",
-        JSON.stringify(firstGame)
-    );
-
-    loadSaved();
-
-    alert("저장 완료");
-}
-
-function loadSaved(){
-
-    let saved =
-        localStorage.getItem(
-        "jk_lotto");
-
-    if(saved){
-
-        let arr =
-        JSON.parse(saved);
-
-        document.getElementById(
-        "savedNumbers").innerHTML =
-        arr.join(" , ");
-    }
-}
-
-generateLotto();
-loadSaved();
-
-</script>
-
+<script src="data/draws.js"></script>
+<script src="app.js"></script>
 </body>
 </html>
