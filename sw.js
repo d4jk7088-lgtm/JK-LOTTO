@@ -1,11 +1,11 @@
 /* JK로또 서비스워커: 앱 파일은 캐시 우선, 당첨번호 데이터는 네트워크 우선 */
-const VER = 'jk-lotto-v1';
+const VER = 'jk-lotto-v2';
 const CORE = ['./', 'index.html', 'app.js', 'data/draws.js', 'manifest.webmanifest', 'icons/icon.svg', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(VER).then(c => c.addAll(CORE)).then(() => self.skipWaiting()));
 });
 self.addEventListener('activate', e => {
-  e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== VER).map(k => caches.delete(k)))).then(() => self.clients.claim()));
+  e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith('jk-lotto-') && k !== VER).map(k => caches.delete(k)))).then(() => self.clients.claim()));
 });
 self.addEventListener('fetch', e => {
   const req = e.request;

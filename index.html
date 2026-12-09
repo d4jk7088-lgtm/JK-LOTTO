@@ -203,6 +203,16 @@ nav.tabs a.on{color:var(--br)}
     </div>
   </header>
   <main>
+    <section class="card" id="installCard" aria-label="앱 설치">
+      <h3>JK로또를 앱으로 설치</h3>
+      <p>홈 화면의 아이콘으로 주소창 없이 바로 열어 보세요.</p>
+      <button class="btn dark" id="btnInstall" type="button">설치 방법 보기</button>
+      <div id="installHelp" hidden>
+        <p><strong>갤럭시 · Android:</strong> Chrome 메뉴(⋮) → 홈 화면에 추가 또는 앱 설치 → 설치를 선택하세요.</p>
+        <p><strong>아이폰:</strong> Safari의 공유 메뉴 → 홈 화면에 추가 → 추가를 선택하세요. ‘웹 앱으로 열기’가 보이면 켜 주세요.</p>
+        <p>카카오톡 등에서 열었다면 먼저 외부 브라우저로 열어 주세요. 설치 후 홈 화면의 JK로또 아이콘을 눌러 실행하세요.</p>
+      </div>
+    </section>
     <section class="view" id="v-rec">
       <div class="hero">
         <h1 id="recTitle">AI 추천 번호</h1>
@@ -241,11 +251,12 @@ nav.tabs a.on{color:var(--br)}
       <div class="draw" id="drawCard"></div>
       <div id="staleBox"></div>
       <h2>QR 스캔</h2>
-      <div class="scanbox" id="scanBox"><video id="scanVideo" playsinline muted></video><div class="frame"></div><div class="hint">QR을 네모 안에 맞춰 주세요</div></div>
+      <div class="scanbox" id="scanBox"><video id="scanVideo" autoplay playsinline muted></video><div class="frame"></div><div class="hint">QR을 네모 안에 맞춰 주세요</div></div>
       <div class="scanbtns">
         <button class="btn dark" id="btnCam"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 8V5h3M20 8V5h-3M4 16v3h3M20 16v3h-3M8 12h8"/></svg><span>카메라로 스캔</span></button>
         <label class="btn" for="qrFile" style="cursor:pointer">사진으로 스캔</label>
       </div>
+      <p id="cameraStatus" role="status" aria-live="polite">카메라로 스캔하거나 사진으로 스캔을 이용해 주세요.</p>
       <input type="file" id="qrFile" accept="image/*" capture="environment" hidden>
       <div class="field"><input id="qrText" placeholder="또는 QR 링크 붙여넣기" inputmode="url" autocomplete="off"><button class="btn sm" id="btnQrText">확인</button></div>
       <p class="sub" style="margin-top:8px;font-size:13px">휴대폰 기본 카메라로 용지 QR을 비춰도 동행복권 확인 페이지가 바로 열려요.</p>

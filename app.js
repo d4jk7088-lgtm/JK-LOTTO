@@ -392,32 +392,83 @@ async function decodeCanvas(cv) {
   const img = ctx.getImageData(0, 0, cv.width, cv.height), r = q(img.data, img.width, img.height, { inversionAttempts: 'attemptBoth' });
   return r ? r.data : null;
 }
-let stream = null, scanTimer = 0;
+let stream = null, scanTimer = 0, camSession = 0, camStarting = false;
+function cameraMessage(message) {
+  $('#cameraStatus').textContent = message;
+}
 async function startCam() {
-  if (stream) return stopCam();
+  if (stream || camStarting) return stopCam();
+  if (!window.isSecureContext) {
+    cameraMessage('카메라는 HTTPS 주소에서 사용할 수 있어요. https://로 시작하는 앱 주소를 Chrome 또는 Safari에서 열어 주세요. 사진으로 스캔도 이용할 수 있어요.');
+    return;
+  }
+  if (!navigator.mediaDevices?.getUserMedia) {
+    cameraMessage('이 브라우저에서는 카메라를 열 수 없어요. 카카오톡 등의 내부 화면이라면 메뉴에서 외부 브라우저로 열기를 선택해 Chrome 또는 Safari로 열어 주세요.');
+    return;
+  }
+  const session = ++camSession;
+  camStarting = true;
+  $('#btnCam span').textContent = '카메라 열기 취소';
+  cameraMessage('카메라 권한 요청이 나오면 허용해 주세요.');
+  const v = $('#scanVideo');
   try {
-    stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment', width: { ideal: 1280 }, height: { ideal: 1280 } }, audio: false });
-  } catch (e) { stream = null; toast('카메라를 쓸 수 없어요. ‘사진으로 스캔’을 이용해 주세요'); return; }
-  const v = $('#scanVideo'); v.srcObject = stream; await v.play().catch(() => {});
-  $('#scanBox').classList.add('on'); $('#btnCam span').textContent = '스캔 멈추기';
+    const acquired = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' }, width: { ideal: 1280 }, height: { ideal: 1280 } }, audio: false });
+    if (session !== camSession) { acquired.getTracks().forEach(t => t.stop()); return; }
+    stream = acquired;
+    v.srcObject = stream;
+    v.muted = true;
+    $('#scanBox').classList.add('on');
+    await v.play();
+    if (session !== camSession) return;
+    camStarting = false;
+    $('#btnCam span').textContent = '스캔 멈추기';
+    cameraMessage('로또 용지의 QR 코드를 네모 안에 맞춰 주세요.');
+  } catch (e) {
+    if (session !== camSession) return;
+    stopCam();
+    const messages = {
+      NotAllowedError: '카메라 권한이 차단되어 있어요. 브라우저의 이 사이트 권한과 휴대폰 설정의 브라우저 카메라 권한을 허용한 뒤 다시 눌러 주세요. 내부 브라우저라면 Chrome 또는 Safari로 열어 주세요.',
+      NotFoundError: '사용할 수 있는 카메라를 찾지 못했어요. 사진으로 스캔을 이용해 주세요.',
+      NotReadableError: '다른 앱에서 카메라를 사용 중이거나 카메라를 열 수 없어요. 카메라를 사용하는 앱을 닫고 다시 시도해 주세요.'
+    };
+    cameraMessage(messages[e.name] || '카메라 영상을 시작하지 못했어요. Chrome 또는 Safari에서 다시 열거나 사진으로 스캔을 이용해 주세요.');
+    return;
+  }
   const cv = document.createElement('canvas');
   const tick = async () => {
-    if (!stream) return;
-    if (v.videoWidth) {
-      const s = Math.min(v.videoWidth, v.videoHeight), k = Math.min(1, 900 / s);
-      cv.width = cv.height = Math.round(s * k);
-      cv.getContext('2d', { willReadFrequently: true }).drawImage(v, (v.videoWidth - s) / 2, (v.videoHeight - s) / 2, s, s, 0, 0, cv.width, cv.height);
-      try { const t = await decodeCanvas(cv); if (t) { if (navigator.vibrate) navigator.vibrate(60); stopCam(); showQR(t); return; } } catch (e) { /* 다음 프레임 */ }
+    if (session !== camSession || !stream) return;
+    if (v.readyState >= 2 && v.videoWidth && v.videoHeight) {
+      try {
+        const s = Math.min(v.videoWidth, v.videoHeight), k = Math.min(1, 900 / s);
+        cv.width = cv.height = Math.round(s * k);
+        cv.getContext('2d', { willReadFrequently: true }).drawImage(v, (v.videoWidth - s) / 2, (v.videoHeight - s) / 2, s, s, 0, 0, cv.width, cv.height);
+        const t = await decodeCanvas(cv);
+        if (session !== camSession) return;
+        if (t) { stopCam(); cameraMessage('QR을 읽었어요. 아래에서 결과를 확인해 주세요.'); showQR(t); return; }
+      } catch (e) {
+        if (session !== camSession) return;
+        stopCam();
+        cameraMessage('QR 읽기 도구를 불러오거나 실행하지 못했어요. 인터넷 연결을 확인하고 다시 시도하거나 QR 주소를 직접 입력해 주세요.');
+        return;
+      }
     }
-    scanTimer = setTimeout(tick, 180);
+    if (session === camSession) scanTimer = setTimeout(tick, 180);
   };
   tick();
 }
 function stopCam() {
-  clearTimeout(scanTimer); if (stream) stream.getTracks().forEach(t => t.stop()); stream = null;
+  ++camSession;
+  camStarting = false;
+  clearTimeout(scanTimer);
+  if (stream) stream.getTracks().forEach(t => t.stop());
+  stream = null;
+  const v = $('#scanVideo'); v.pause(); v.srcObject = null;
   $('#scanBox').classList.remove('on'); $('#btnCam span').textContent = '카메라로 스캔';
+  cameraMessage('카메라로 스캔하거나 사진으로 스캔을 이용해 주세요.');
 }
-$('#btnCam').onclick = () => { if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return toast('이 화면에서는 카메라를 쓸 수 없어요. ‘사진으로 스캔’을 이용해 주세요'); startCam(); };
+$('#btnCam').onclick = startCam;
+document.addEventListener('visibilitychange', () => { if (document.hidden) stopCam(); });
+window.addEventListener('pagehide', stopCam);
 $('#qrFile').onchange = async e => {
   const f = e.target.files[0]; e.target.value = ''; if (!f) return;
   toast('QR 찾는 중…');
@@ -555,6 +606,28 @@ function route() {
 window.addEventListener('hashchange', route);
 function renderAll() { renderTop(); renderRec(false); renderMine(); renderCheck(); renderAnaPicks(); renderAna(); }
 renderAll(); route();
+
+/* 홈 화면 앱 설치 */
+let installPrompt = null;
+const standalone = window.matchMedia('(display-mode: standalone)');
+function updateInstallUI() {
+  $('#installCard').hidden = standalone.matches || navigator.standalone === true;
+  $('#btnInstall').textContent = installPrompt ? '앱 설치' : '설치 방법 보기';
+}
+window.addEventListener('beforeinstallprompt', e => {
+  e.preventDefault(); installPrompt = e; updateInstallUI();
+});
+window.addEventListener('appinstalled', () => { installPrompt = null; $('#installCard').hidden = true; });
+standalone.addEventListener('change', updateInstallUI);
+$('#btnInstall').onclick = async () => {
+  if (installPrompt) {
+    const pending = installPrompt; installPrompt = null;
+    try { await pending.prompt(); await pending.userChoice; }
+    catch (e) { $('#installHelp').hidden = false; }
+    updateInstallUI();
+  } else { $('#installHelp').hidden = !$('#installHelp').hidden; }
+};
+updateInstallUI();
 
 /* 오프라인(PWA) */
 if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
